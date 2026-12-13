@@ -1,7 +1,7 @@
 
 require("dotenv").config();
 
-const pool = require("./config/database");
+const pool = require("./database");
 
 async function testarConexao() {
     try {

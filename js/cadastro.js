@@ -1,31 +1,74 @@
-const formCadastro = document.getElementById('formCadastro');
+
+const formCadastro = document.getElementById("formCadastro");
 
 if (formCadastro) {
-    formCadastro.addEventListener('submit', function(event) {
+    formCadastro.addEventListener("submit", async function(event) {
         event.preventDefault();
-        const nome = document.getElementById('nome').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const senha = document.getElementById('senha').value.trim();
-    const confirmarSenha = document.getElementById('confirmarSenha').value.trim();
 
+        // Capturar os valores dos campos
+        const nome = document.getElementById("nome").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const senha = document.getElementById("senha").value;
+        const confirmarSenha = document.getElementById("confirmarSenha").value;
 
-    if (nome === '' || email === '' || senha === '' || confirmarSenha === '') {
-        alert('Por favor, preencha todos os campos.');
-        return;
-    }
+        // Validar campos vazios
+        if (!nome || !email || !senha || !confirmarSenha) {
+            alert("Por favor, preencha todos os campos.");
+            return;
+        }
 
-    if (senha !== confirmarSenha) {
-        alert('As senhas não coincidem.');
-        return;
-    }
+        // Validar se as senhas são iguais
+        if (senha !== confirmarSenha) {
+            alert("As senhas não coincidem.");
+            return;
+        }
 
-    if (senha.length < 8) {
-        alert('A senha deve ter pelo menos 8 caracteres.');
-        return;
-    }
+        // Validar tamanho da senha
+        if (senha.length < 8) {
+            alert("A senha deve ter pelo menos 8 caracteres.");
+            return;
+        }
 
+        try {
+            // Enviar os dados para o backend
+            const resposta = await fetch(
+                "http://localhost:3000/api/auth/cadastro",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        nome: nome,
+                        email: email,
+                        senha: senha
+                    })
+                }
+            );
 
-    alert('Cadastro realizado com sucesso, dados enviados para o banco de dados posteriormente.');
+            const dados = await resposta.json();
 
+            // Verificar se ocorreu algum erro
+            if (!resposta.ok) {
+                alert(dados.mensagem || "Não foi possível realizar o cadastro.");
+                return;
+            }
+
+            // Cadastro realizado
+            alert(dados.mensagem || "Cadastro realizado com sucesso!");
+
+            // Limpar os campos
+            formCadastro.reset();
+
+            // Redirecionar para a página de login
+            window.location.href = "login.html";
+
+        } catch (erro) {
+            console.error("Erro ao realizar cadastro:", erro);
+
+            alert(
+                "Não foi possível conectar ao servidor. Verifique se o backend está funcionando."
+            );
+        }
+    });
 }
-    )};
