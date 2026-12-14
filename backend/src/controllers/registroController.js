@@ -1,4 +1,3 @@
-
 const pool = require("../config/database");
 
 // CADASTRAR REGISTRO EMOCIONAL
@@ -50,10 +49,11 @@ async function cadastrarRegistro(req, res) {
             });
         }
 
+        // A data escolhida pelo usuário + a hora atual do servidor
         const resultado = await pool.query(
             `INSERT INTO registros_emocionais
             (id_usuario, emocao, intensidade, "data", relato, observacoes)
-            VALUES ($1, $2, $3, $4::timestamp, $5, $6)
+            VALUES ($1, $2, $3, $4::date + localtime, $5, $6)
             RETURNING id_registros, id_usuario, emocao, intensidade,
             "data", relato, observacoes`,
             [
@@ -80,4 +80,26 @@ async function cadastrarRegistro(req, res) {
     }
 }
 
-module.exports = { cadastrarRegistro };
+// LISTAR OS REGISTROS DO USUÁRIO LOGADO
+async function listarRegistros(req, res) {
+    try {
+        const resultado = await pool.query(
+            `SELECT id_registros, emocao, intensidade, "data", relato, observacoes
+             FROM registros_emocionais
+             WHERE id_usuario = $1
+             ORDER BY "data" DESC, id_registros DESC`,
+            [req.usuario.id_usuario]
+        );
+
+        return res.status(200).json(resultado.rows);
+
+    } catch (erro) {
+        console.error("Erro ao listar registros:", erro.message);
+
+        return res.status(500).json({
+            mensagem: "Erro interno ao listar os registros."
+        });
+    }
+}
+
+module.exports = { cadastrarRegistro, listarRegistros };
