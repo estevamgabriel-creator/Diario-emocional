@@ -1,3 +1,18 @@
+// ===== DADOS DO USUÁRIO =====
+
+const nomeUsuario = document.getElementById("nomeUsuario");
+const emailUsuario = document.getElementById("emailUsuario");
+
+try {
+    const usuario = JSON.parse(localStorage.getItem("usuario"));
+
+    if (usuario) {
+        if (nomeUsuario) nomeUsuario.textContent = usuario.nome;
+        if (emailUsuario) emailUsuario.textContent = usuario.email;
+    }
+} catch (erro) {
+    console.error("Não foi possível ler os dados do usuário.");
+}
 
 // ===== FOTO DE PERFIL =====
 
